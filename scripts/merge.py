@@ -19,6 +19,16 @@ def r(x, n=1):
     return None if x is None else round(float(x), n)
 
 
+def cadence(x):
+    # runs.json stores Strava's per-leg cadence (the page doubles it for spm).
+    # The connector now returns running cadence already doubled (steps/min),
+    # so halve anything in that range to keep the stored values consistent.
+    if x is None:
+        return None
+    x = float(x)
+    return r(x / 2 if x > 120 else x)
+
+
 def to_row(a):
     s = a.get("summary", {})
     loc = (a.get("location_summary") or "").replace(", United Kingdom", "")
@@ -26,7 +36,7 @@ def to_row(a):
         str(a["id"]), a["start_local"], (a.get("name") or "Run").strip(),
         r(s.get("distance")), s.get("moving_time"), s.get("elapsed_time"),
         r(s.get("elevation_gain")), s.get("relative_effort"),
-        r(s.get("avg_cadence")), r(s.get("max_speed"), 2), s.get("pr_count", 0),
+        cadence(s.get("avg_cadence")), r(s.get("max_speed"), 2), s.get("pr_count", 0),
         loc, a.get("gear_id"), None,
     ]
 
